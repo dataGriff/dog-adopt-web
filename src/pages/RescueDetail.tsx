@@ -55,7 +55,6 @@ export function RescueDetailPage() {
           <h1 className="text-3xl font-bold md:text-4xl">{r.name}</h1>
           <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
             <MapPin className="h-4 w-4" aria-hidden /> {r.region}
-            {r.type === 'Provisional' && <Badge variant="muted">Provisional ADCH member</Badge>}
           </p>
         </div>
         <Badge variant={r.dogCount > 0 ? 'success' : 'muted'} className="text-sm">

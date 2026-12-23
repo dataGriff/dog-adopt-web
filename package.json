@@ -16,7 +16,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@dogadopt/contracts": "github:dataGriff/dog-adopt-spec#831a65676ba4a9e4bda06de644f0b7611096e57f",
+    "@dogadopt/contracts": "github:dataGriff/dog-adopt-spec#1dcdee5014e2960cfab6090af597f2f8a66fbc91",
     "@tanstack/react-query": "^5.104.5",
     "clsx": "^2.1.1",
     "lucide-react": "^1.59.0",

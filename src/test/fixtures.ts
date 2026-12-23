@@ -6,7 +6,6 @@ import type { Breed, Dog, DogPage, Rescue, RescuePage } from '@dogadopt/contract
 export const CARDIFF: Rescue = {
   id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   name: 'Cardiff Dogs Home',
-  type: 'Full',
   region: 'South Wales',
   website: 'https://www.cardiffdogshome.co.uk',
   phone: '029 2071 1243',

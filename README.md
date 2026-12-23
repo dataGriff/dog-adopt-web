@@ -50,7 +50,7 @@ wrangler.jsonc        `wrangler deploy` of dist/ as static assets with SPA not-f
 `@dogadopt/contracts` is pinned to a commit of dog-adopt-spec in `package.json`:
 
 ```json
-"@dogadopt/contracts": "github:dataGriff/dog-adopt-spec#831a65676ba4a9e4bda06de644f0b7611096e57f"
+"@dogadopt/contracts": "github:dataGriff/dog-adopt-spec#1dcdee5014e2960cfab6090af597f2f8a66fbc91"
 ```
 
 Every API type, the typed `fetch` client and the enum lists used for filter options come from it; nothing about the API is hand-written here. When the contract moves, move the pin as below (a tag once released) and let the typecheck and the fixture tests tell you what changed. `src/test/fixtures.test.ts` validates the test fixtures against the contract's response schemas so the mocked API cannot drift from the real one.
