@@ -54,6 +54,32 @@ for (const viewport of WIDTHS) {
   });
 }
 
+test.describe('near me', () => {
+  test.use({ geolocation: { latitude: 51.48158, longitude: -3.17909 }, permissions: ['geolocation'] });
+
+  test('the position reaches only the API, rounded to about 1 km, and never the address', async ({ page }) => {
+    const urls: string[] = [];
+    page.on('request', (request) => urls.push(request.url()));
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Near me' }).click();
+    await expect(page.getByRole('button', { name: 'Remove filter: Near me' })).toBeVisible();
+    expect(new URL(page.url()).search).toBe('?near=true');
+
+    // The position lasts while moving between pages, and a reload finds it again.
+    await page.locator('[data-testid="dog-card"] h3 a').first().click();
+    await page.waitForURL(/\/dogs\//);
+    await page.goBack();
+    await expect(page.getByRole('button', { name: 'Remove filter: Near me' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Remove filter: Near me' })).toBeVisible();
+
+    const located = urls.map((url) => new URL(url).searchParams).filter((params) => params.has('lat'));
+    expect(located.length).toBeGreaterThan(0);
+    for (const params of located) expect([params.get('lat'), params.get('lng')]).toEqual(['51.48', '-3.18']);
+    expect(urls.filter((url) => url.includes('51.481') || url.includes('3.179'))).toEqual([]);
+  });
+});
+
 test.describe('phone layout', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
