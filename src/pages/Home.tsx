@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { useAllRescues, useDogs } from '@/api/queries';
 import { activeFilterChips, filtersFromSearchParams, filtersToSearchParams, type DogFilters } from '@/lib/dogFilters';
 import { cn } from '@/lib/utils';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
-import { useGeolocation } from '@/lib/useGeolocation';
+import { useVisitorLocation } from '@/lib/useGeolocation';
 import { pageTitle } from '@/lib/format';
 import { ActiveFilters } from '@/components/ActiveFilters';
 import { DogGrid } from '@/components/DogGrid';
@@ -19,7 +19,7 @@ export function HomePage() {
   useDocumentTitle(pageTitle('Find a rescue dog'));
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => filtersFromSearchParams(searchParams), [searchParams]);
-  const geo = useGeolocation();
+  const geo = useVisitorLocation();
   const rescues = useAllRescues();
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -32,12 +32,19 @@ export function HomePage() {
     [filters, setSearchParams],
   );
 
-  // Locating is a one-shot: the position goes into the URL once, so the view is
-  // shareable and Clear or Back can remove it without it snapping back.
+  // The URL records that near me is on; the position itself stays in memory.
   const nearMe = useCallback(async () => {
-    const coords = await geo.locate();
-    if (coords) update({ lat: coords.lat, lng: coords.lng });
+    if (await geo.locate()) update({ near: true });
   }, [geo, update]);
+
+  // A reload or a shared link has near me on but no position. Use the reader's
+  // own if they already allow it; otherwise leave it to the button, unprompted.
+  const { coords, locateIfAllowed } = geo;
+  const needsPosition = Boolean(filters.near) && !coords;
+  useEffect(() => {
+    if (needsPosition) void locateIfAllowed();
+  }, [needsPosition, locateIfAllowed]);
+  const position = filters.near && coords ? coords : undefined;
 
   const dogs = useDogs({
     page: filters.page,
@@ -51,12 +58,16 @@ export function HomePage() {
     goodWithKids: filters.goodWithKids,
     goodWithDogs: filters.goodWithDogs,
     goodWithCats: filters.goodWithCats,
-    lat: filters.lat,
-    lng: filters.lng,
+    lat: position?.lat,
+    lng: position?.lng,
   });
 
   const rescueNames = useMemo(() => new Map((rescues.data ?? []).map((r) => [r.id, r.name])), [rescues.data]);
-  const chips = useMemo(() => activeFilterChips(filters, (id) => rescueNames.get(id)), [filters, rescueNames]);
+  const located = Boolean(position);
+  const chips = useMemo(
+    () => activeFilterChips({ ...filters, near: located || undefined }, (id) => rescueNames.get(id)),
+    [filters, located, rescueNames],
+  );
   // One definition of "active filter": the chips. The badge and Clear (n) count them.
   const activeCount = chips.length;
   const clearAll = () => {
@@ -64,7 +75,7 @@ export function HomePage() {
     setSearchParams(new URLSearchParams());
   };
 
-  const nearMeStatus = filters.lat !== undefined ? 'on' : geo.state.status === 'locating' ? 'locating' : geo.state.status === 'denied' ? 'denied' : 'idle';
+  const nearMeStatus = located ? 'on' : geo.state.status === 'locating' ? 'locating' : geo.state.status === 'denied' ? 'denied' : 'idle';
 
   return (
     <>
@@ -82,7 +93,7 @@ export function HomePage() {
               onSearch={(q) => update({ q: q || undefined })}
               nearMe={nearMeStatus}
               onNearMe={() => void nearMe()}
-              onClearNearMe={() => update({ lat: undefined, lng: undefined })}
+              onClearNearMe={() => update({ near: undefined })}
               locationMessage={geo.state.status === 'denied' ? geo.state.message : undefined}
             />
           </div>

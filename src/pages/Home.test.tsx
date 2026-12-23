@@ -80,7 +80,7 @@ describe('Feature: Browsing dogs on the website', () => {
     vi.stubGlobal('navigator', {
       ...navigator,
       geolocation: {
-        getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 51.5, longitude: -3.2 } } as GeolocationPosition),
+        getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 51.48158, longitude: -3.17909 } } as GeolocationPosition),
       },
     });
     const { router } = renderApp('/');
@@ -91,14 +91,39 @@ describe('Feature: Browsing dogs on the website', () => {
 
     await waitFor(() => {
       const last = api.last('/v1/dogs')!;
-      expect(last.url.searchParams.get('lat')).toBe('51.5');
-      expect(last.url.searchParams.get('lng')).toBe('-3.2');
+      expect(last.url.searchParams.get('lat')).toBe('51.48');
+      expect(last.url.searchParams.get('lng')).toBe('-3.18');
     });
-    expect(new URLSearchParams(router.state.location.search).get('lat')).toBe('51.5');
+    // Scenario: My location is never in the page address
+    expect(router.state.location.search).toBe('?near=true');
     const cards = await screen.findAllByTestId('dog-card');
     expect(within(cards[0]!).getByText('3.3 km')).toBeInTheDocument();
     expect(within(cards[2]!).getByRole('heading', { name: 'Dot' })).toBeInTheDocument();
     expect(within(cards[2]!).queryByText(/km$/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['prompt', false],
+    ['granted', true],
+  ] as const)('Scenario: Opening a near me link does not ask for my location (permission: %s)', async (state, located) => {
+    const api = mockApi();
+    const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 55.95325, longitude: -3.18827 } } as GeolocationPosition));
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition }, permissions: { query: async () => ({ state }) } });
+    renderApp('/?near=true&size=Small');
+    await screen.findAllByTestId('dog-card');
+
+    if (located) {
+      // Already allowed, as after a reload: the reader's own position is used.
+      await waitFor(() => expect(api.last('/v1/dogs')!.url.searchParams.get('lat')).toBe('55.95'));
+      expect(screen.getByRole('button', { name: 'Remove filter: Near me' })).toBeInTheDocument();
+    } else {
+      await new Promise((r) => setTimeout(r, 50));
+      expect(getCurrentPosition).not.toHaveBeenCalled();
+      expect(api.all('/v1/dogs').some((r) => r.url.searchParams.has('lat'))).toBe(false);
+      expect(screen.queryByRole('button', { name: 'Remove filter: Near me' })).not.toBeInTheDocument();
+      await userEvent.setup().click(screen.getByRole('button', { name: /Near me/ }));
+      await waitFor(() => expect(api.last('/v1/dogs')!.url.searchParams.get('lat')).toBe('55.95'));
+    }
   });
 
   it('Scenario: Near me can be cleared and does not snap back', async () => {
@@ -106,7 +131,7 @@ describe('Feature: Browsing dogs on the website', () => {
     vi.stubGlobal('navigator', {
       ...navigator,
       geolocation: {
-        getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 51.5, longitude: -3.2 } } as GeolocationPosition),
+        getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 51.48158, longitude: -3.17909 } } as GeolocationPosition),
       },
     });
     const { router } = renderApp('/');
@@ -114,7 +139,7 @@ describe('Feature: Browsing dogs on the website', () => {
     await screen.findAllByTestId('dog-card');
 
     await user.click(screen.getByRole('button', { name: /Near me/ }));
-    await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('lat')).toBe('51.5'));
+    await waitFor(() => expect(router.state.location.search).toBe('?near=true'));
 
     // Clear every filter from the sidebar: the location must go and stay gone.
     // The router renders navigations in a transition, so wait for the UI, not just the URL.
@@ -125,7 +150,7 @@ describe('Feature: Browsing dogs on the website', () => {
 
     // Back to the located URL and forward again: history is not trapped.
     await router.navigate(-1);
-    await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('lat')).toBe('51.5'));
+    await waitFor(() => expect(router.state.location.search).toBe('?near=true'));
     await router.navigate(-1);
     await waitFor(() => expect(router.state.location.search).toBe(''));
     await new Promise((r) => setTimeout(r, 50));

@@ -3,6 +3,7 @@ import { AGE_CATEGORIES, DOG_SIZES, GENDERS, type AgeCategory, type DogSize, typ
 /**
  * Every filter the home page supports, as it appears in the URL query
  * string. The URL is the single source of truth so a view can be shared.
+ * That is why it says only that "near me" is on, never where the visitor is.
  */
 export interface DogFilters {
   q?: string;
@@ -15,8 +16,7 @@ export interface DogFilters {
   goodWithKids?: true;
   goodWithDogs?: true;
   goodWithCats?: true;
-  lat?: number;
-  lng?: number;
+  near?: true;
   page: number;
 }
 
@@ -39,8 +39,6 @@ export function filtersFromSearchParams(params: URLSearchParams): DogFilters {
     return Number.isFinite(n) ? n : undefined;
   };
   const page = num('page');
-  const lat = num('lat');
-  const lng = num('lng');
   return {
     q: text('q'),
     size: pick('size', ENUMS.size),
@@ -52,8 +50,7 @@ export function filtersFromSearchParams(params: URLSearchParams): DogFilters {
     goodWithKids: flag('goodWithKids'),
     goodWithDogs: flag('goodWithDogs'),
     goodWithCats: flag('goodWithCats'),
-    lat: lat !== undefined && lng !== undefined ? lat : undefined,
-    lng: lat !== undefined && lng !== undefined ? lng : undefined,
+    near: flag('near'),
     page: page && page >= 1 ? Math.floor(page) : 1,
   };
 }
@@ -87,7 +84,7 @@ export interface FilterChip {
 export function activeFilterChips(filters: DogFilters, rescueName: (id: string) => string | undefined = () => undefined): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.q) chips.push({ key: 'q', label: `Search: ${filters.q}`, remove: { q: undefined } });
-  if (filters.lat !== undefined) chips.push({ key: 'near', label: 'Near me', remove: { lat: undefined, lng: undefined } });
+  if (filters.near) chips.push({ key: 'near', label: 'Near me', remove: { near: undefined } });
   if (filters.size) chips.push({ key: 'size', label: filters.size, remove: { size: undefined } });
   if (filters.age) chips.push({ key: 'age', label: filters.age, remove: { age: undefined } });
   if (filters.gender) chips.push({ key: 'gender', label: filters.gender, remove: { gender: undefined } });

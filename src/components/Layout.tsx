@@ -1,8 +1,10 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { useGeolocation } from '@/lib/useGeolocation';
 
 export function Layout() {
+  const location = useGeolocation();
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -13,7 +15,7 @@ export function Layout() {
       </a>
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        <Outlet />
+        <Outlet context={location} />
       </main>
       <Footer />
       <ScrollRestoration />

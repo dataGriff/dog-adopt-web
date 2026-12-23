@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useOutletContext } from 'react-router';
 
 export interface Coords {
   lat: number;
@@ -7,44 +8,58 @@ export interface Coords {
 
 export type GeolocationState = { status: 'idle' } | { status: 'locating' } | { status: 'denied'; message: string };
 
+export type Geolocation = ReturnType<typeof useGeolocation>;
+
 /**
- * Locating is a one-shot action: `locate` resolves with the coordinates (or
- * null when refused) and the caller decides what to do with them. The hook
- * keeps only the transient locating/denied state for the button and its
- * message; it never holds a position, so the URL stays the single source
- * of truth for the near-me filter and clearing it cannot be undone by a
- * stale sync.
+ * Holds the visitor's rounded position in memory only. It must never be
+ * written to the URL, which is shared and kept in browser history, or to
+ * storage; the URL says only that "near me" is on. Layout owns the one
+ * instance, so the position survives moving between pages and is gone on
+ * reload. Pages read it with `useVisitorLocation`.
  */
 export function useGeolocation() {
   const [state, setState] = useState<GeolocationState>({ status: 'idle' });
+  const [coords, setCoords] = useState<Coords | null>(null);
 
-  const locate = useCallback((): Promise<Coords | null> => {
+  /** Asks the browser for the position; resolves with whether it was given. */
+  const locate = useCallback((): Promise<boolean> => {
     if (!('geolocation' in navigator)) {
       setState({ status: 'denied', message: 'Your browser does not support location.' });
-      return Promise.resolve(null);
+      return Promise.resolve(false);
     }
     setState({ status: 'locating' });
     return new Promise((resolve) => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           setState({ status: 'idle' });
-          resolve({ lat: round(position.coords.latitude), lng: round(position.coords.longitude) });
+          setCoords({ lat: roundCoordinate(position.coords.latitude), lng: roundCoordinate(position.coords.longitude) });
+          resolve(true);
         },
         (error) => {
           setState({ status: 'denied', message: error.message || 'Location was not available.' });
-          resolve(null);
+          resolve(false);
         },
         { enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60 * 1000 },
       );
     });
   }, []);
 
+  /** Locates only if the visitor has already allowed it, so it never causes a permission prompt. */
+  const locateIfAllowed = useCallback(async (): Promise<void> => {
+    const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => undefined);
+    if (permission?.state === 'granted') await locate();
+  }, [locate]);
+
   const reset = useCallback(() => setState({ status: 'idle' }), []);
 
-  return { state, locate, reset };
+  return { state, coords, locate, locateIfAllowed, reset };
 }
 
-// Four decimals is about 11 m; enough for "near me" and keeps URLs short.
-function round(n: number): number {
-  return Math.round(n * 10_000) / 10_000;
+export function useVisitorLocation(): Geolocation {
+  return useOutletContext<Geolocation>();
+}
+
+/** Two decimals is about 1 km: plenty for finding a rescue, too coarse to find a home. */
+function roundCoordinate(degrees: number): number {
+  return Math.round(degrees * 100) / 100;
 }

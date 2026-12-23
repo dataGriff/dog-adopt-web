@@ -8,7 +8,7 @@ describe('activeFilterChips', () => {
 
   it('labels every active filter readably and knows how to remove it', () => {
     const filters = filtersFromSearchParams(
-      new URLSearchParams('q=staff&lat=51.5&lng=-3.2&size=Small&age=Puppy&gender=Female&breed=Beagle&region=London&rescueId=r1&goodWithKids=true&goodWithDogs=true&goodWithCats=true'),
+      new URLSearchParams('q=staff&near=true&size=Small&age=Puppy&gender=Female&breed=Beagle&region=London&rescueId=r1&goodWithKids=true&goodWithDogs=true&goodWithCats=true'),
     );
     const chips = activeFilterChips(filters, (id) => (id === 'r1' ? 'Battersea' : undefined));
     expect(chips.map((c) => c.label)).toEqual([
@@ -24,7 +24,7 @@ describe('activeFilterChips', () => {
       'Good with other dogs',
       'Good with cats',
     ]);
-    expect(chips.find((c) => c.key === 'near')!.remove).toEqual({ lat: undefined, lng: undefined });
+    expect(chips.find((c) => c.key === 'near')!.remove).toEqual({ near: undefined });
     expect(chips.find((c) => c.key === 'size')!.remove).toEqual({ size: undefined });
   });
 

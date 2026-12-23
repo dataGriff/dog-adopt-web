@@ -36,6 +36,7 @@ src/
   api/client.ts       createDogsApiClient from @dogadopt/contracts, base URL from VITE_API_BASE_URL
   api/queries.ts      TanStack Query hooks, one per API operation, plus ApiError
   lib/dogFilters.ts   URL query string <-> home page filters (the URL is the source of truth)
+  lib/useGeolocation.ts  the "near me" position: rounded to about 1 km, kept in memory, never in the URL
   lib/format.ts       status labels, compatibility wording (Yes / No / Not known), relative dates
   components/         Header, Footer (with the data-freshness disclaimer), DogCard, FilterSidebar, SearchBar, ...
   components/ui/      small hand-written primitives (button, badge, card, input, select, checkbox, skeleton)
