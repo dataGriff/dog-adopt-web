@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@dogadopt/contracts':
-        specifier: github:dataGriff/dog-adopt-spec#831a65676ba4a9e4bda06de644f0b7611096e57f
-        version: https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/831a65676ba4a9e4bda06de644f0b7611096e57f
+        specifier: github:dataGriff/dog-adopt-spec#1dcdee5014e2960cfab6090af597f2f8a66fbc91
+        version: https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/1dcdee5014e2960cfab6090af597f2f8a66fbc91
       '@tanstack/react-query':
         specifier: ^5.104.5
         version: 5.104.5(@types/react@19.3.0)(react@19.3.1)
@@ -262,8 +262,8 @@ packages:
     resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
     engines: {node: '>=18'}
 
-  '@dogadopt/contracts@https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/831a65676ba4a9e4bda06de644f0b7611096e57f':
-    resolution: {tarball: https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/831a65676ba4a9e4bda06de644f0b7611096e57f}
+  '@dogadopt/contracts@https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/1dcdee5014e2960cfab6090af597f2f8a66fbc91':
+    resolution: {tarball: https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/1dcdee5014e2960cfab6090af597f2f8a66fbc91}
     version: 0.1.0
     engines: {node: '>=22'}
 
@@ -2281,7 +2281,7 @@ snapshots:
 
   '@csstools/css-tokenizer@3.0.4': {}
 
-  '@dogadopt/contracts@https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/831a65676ba4a9e4bda06de644f0b7611096e57f':
+  '@dogadopt/contracts@https://codeload.github.com/dataGriff/dog-adopt-spec/tar.gz/1dcdee5014e2960cfab6090af597f2f8a66fbc91':
     dependencies:
       openapi-fetch: 0.17.0
       zod: 4.6.7
